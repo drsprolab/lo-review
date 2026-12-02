@@ -10,6 +10,9 @@
 
   function esc(v) { return PL.esc(v === null || v === undefined ? '' : v); }
 
+  var ICON_VIEW = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var ICON_DOWN = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   function sizeLabel(bytes) {
     var n = Number(bytes);
     if (!n) return '';
@@ -47,14 +50,15 @@
       var name = esc(row.file_name || '최종과제.pdf');
       var size = sizeLabel(row.file_size);
       var view = viewHref(row.file_ref), down = downloadHref(row.file_ref);
-      var file = name + (view
-        ? ' <span class="final-list-links"><a href="' + esc(view) + '" target="_blank" rel="noopener noreferrer">보기</a>' +
-          '<a href="' + esc(down) + '" download="' + name + '" rel="noopener noreferrer">내려받기</a></span>'
+      var file = '<span class="final-list-name">' + name + '</span>' + (view
+        ? '<span class="final-list-links">' +
+          '<a class="fl-btn fl-view" href="' + esc(view) + '" target="_blank" rel="noopener noreferrer" aria-label="' + name + ' 보기">' + ICON_VIEW + '<span>보기</span></a>' +
+          '<a class="fl-btn fl-down" href="' + esc(down) + '" download="' + name + '" rel="noopener noreferrer" aria-label="' + name + ' 내려받기">' + ICON_DOWN + '<span>내려받기</span></a></span>'
         : '');
       return '<tr><td data-label="제출 시각">' + esc(PL.fmtDateTime(row.created_at) || '–') + '</td>' +
         '<td data-label="제출자">' + esc(row.submitter || '–') + '</td>' +
         '<td data-label="팀원">' + esc(row.members || '–') + '</td>' +
-        '<td data-label="파일">' + file + (size ? ' <span class="final-list-size">' + esc(size) + '</span>' : '') + '</td></tr>';
+        '<td data-label="파일"><div class="final-list-file">' + file + (size ? '<span class="final-list-size">' + esc(size) + '</span>' : '') + '</div></td></tr>';
     }).join('');
     return '<div class="final-list-wrap"><table class="final-list-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
