@@ -78,7 +78,7 @@
           <label for="finalFile">최종과제 PDF <span class="hint">PDF · 20MB 이하</span></label>
           <label class="dropzone final-drop" id="finalDrop" for="finalFile">
             <span class="dz-title" id="finalDropTitle">PDF 파일을 끌어다 놓거나 눌러서 선택</span>
-            <span class="dz-sub" id="finalDropSub">제출한 파일은 교수님만 볼 수 있습니다</span>
+            <span class="dz-sub" id="finalDropSub">제출한 파일은 수강생 모두 내려받을 수 있습니다</span>
           </label>
           <input id="finalFile" type="file" accept="application/pdf,.pdf" hidden />
         </div>
@@ -107,6 +107,13 @@
       </a>
     </div>
   </section>
+
+  <!-- 최종과제 제출 현황 -->
+  <section class="sec-head" id="finalListHead" aria-labelledby="finalListTitle">
+    <h2 id="finalListTitle">최종과제 제출 현황</h2>
+    <span class="sub" id="finalSub">불러오는 중…</span>
+  </section>
+  <div class="final-list" id="finalList" aria-live="polite" aria-busy="true"><div class="skeleton"></div></div>
 
   <!-- 논문 리뷰 -->
   <section class="sec-head" id="reviewList" aria-labelledby="reviewTitle">
@@ -154,5 +161,6 @@
 <script src="js/admin-weekly-pdf.js?v=20261111-print"></script>
 <script src="js/app.js?v=20261115-admin-msg"></script>
 <script src="js/final-project.js?v=20261124-submitter"></script>
+<script src="js/final-list.js?v=20261202-list"></script>
 </body>
 </html>

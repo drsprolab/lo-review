@@ -11,7 +11,8 @@ function setup() {
       { id: 'new', week_key: '2026-W43', best_of_week: false },
       { id: 'other-week', week_key: '2026-W44', best_of_week: true, best_selected_at: 1 }
     ],
-    concept_maps: [{ id: 'map', week_key: '2026-W43', best_of_week: false }]
+    concept_maps: [{ id: 'map', week_key: '2026-W43', best_of_week: false }],
+    final_projects: []
   };
   const context = vm.createContext({ Date, Object, String });
   const properties = { BEST_ADMIN_PASSWORD: 'private-admin-secret' };

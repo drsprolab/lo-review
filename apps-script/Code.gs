@@ -250,7 +250,8 @@ function uploadImage(req) {
   return { reference: file.getId(), original_filename: name, content_type: type, size: bytes.length };
 }
 
-// 최종과제 PDF: 링크 공유를 켜지 않아 소유자(교수님)만 볼 수 있습니다.
+// 최종과제 PDF: '링크가 있는 모든 사용자 보기'로 공유합니다. 사이트의 제출 현황(비밀번호 뒤)에서
+// 수강생 모두 보거나 내려받을 수 있습니다. 이미 올라온 파일은 편집기에서 shareFinalProjectFiles 를 한 번 실행하세요.
 function uploadPdf(req) {
   var bytes = Utilities.base64Decode(String(req.data || ''));
   if (!bytes.length) throw new Error('PDF 파일이 비어 있습니다.');
@@ -258,6 +259,12 @@ function uploadPdf(req) {
   if (String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== '%PDF') throw new Error('PDF 파일이 아닙니다.');
   var name = String(req.name || 'final-project.pdf').slice(0, 120);
   var file = folder(PDF_FOLDER_NAME).createFile(Utilities.newBlob(bytes, 'application/pdf', name));
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (err) {
+    file.setTrashed(true);
+    throw new Error('드라이브 공유 설정에 실패했습니다. 링크 공유가 허용된 계정(개인 Gmail 등)에서 배포해 주세요.');
+  }
   return { reference: file.getId(), original_filename: name, content_type: 'application/pdf', size: bytes.length };
 }
 
@@ -265,6 +272,19 @@ function folder(folderName) {
   var fname = folderName || FOLDER_NAME;
   var it = DriveApp.getFoldersByName(fname);
   return it.hasNext() ? it.next() : DriveApp.createFolder(fname);
+}
+
+/* ---------- 이미 올라온 최종과제 PDF 공유 (편집기에서 한 번 실행) ---------- */
+
+// 이 함수를 편집기에서 실행하면 'LO_Review 최종과제' 폴더의 PDF 전체가 링크 공유(보기)로 바뀝니다.
+function shareFinalProjectFiles() {
+  var files = folder(PDF_FOLDER_NAME).getFiles();
+  var n = 0;
+  while (files.hasNext()) {
+    files.next().setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    n++;
+  }
+  Logger.log('공유로 바꾼 PDF: ' + n + '개');
 }
 
 /* ---------- 설치 확인 (편집기에서 한 번 실행) ---------- */

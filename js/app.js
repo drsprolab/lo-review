@@ -313,8 +313,13 @@
   if (adminLink && BEST_ADMIN_MODE) { adminLink.textContent = '관리자 나가기'; adminLink.href = 'index.html'; adminLink.classList.add('is-admin');
     adminLink.addEventListener('click', function () { PL.clearBestAdmin(); }); }
 
+  // 최종과제 제출 현황: 모든 수강생에게 보인다(PDF 링크는 관리자 화면에서만).
+  function loadFinalList() {
+    if (PL.renderFinalProjects) PL.renderFinalProjects(document.getElementById('finalList'), document.getElementById('finalSub'));
+  }
+
   function start() {
-    if (!BEST_ADMIN_MODE) { boot(); return; }
+    if (!BEST_ADMIN_MODE) { boot(); loadFinalList(); return; }
     PL.activateBestAdmin().catch(function (err) {
       var m = String(err.message || '확인 실패');
       var why = /BEST_AUTH/.test(m) ? '관리자 비밀번호가 맞지 않거나, Apps Script 스크립트 속성 BEST_ADMIN_PASSWORD가 설정되지 않았습니다.'
@@ -322,7 +327,7 @@
         : /^AUTH/.test(m) ? '열람 비밀번호를 먼저 입력해야 합니다.'
         : /Failed to fetch|NetworkError|서버 응답 오류/.test(m) ? '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.' : '';
       PL.toast('Best Review 관리자 인증을 완료하지 못했습니다: ' + (why ? why + ' (' + m + ')' : m), 'error');
-    }).then(boot);
+    }).then(boot).then(loadFinalList);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

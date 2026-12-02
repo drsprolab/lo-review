@@ -600,3 +600,21 @@ html[data-theme="dark"] .doc { box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
   .mat-no { font-size: 18px; }
   .mat-dl { grid-column: 2; justify-self: start; }
 }
+
+/* 최종과제 제출 현황 */
+.final-list { margin: 0 0 22px; }
+.final-list-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface, var(--paper)); }
+.final-list-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.final-list-table th, .final-list-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.final-list-table tbody tr:last-child td { border-bottom: 0; }
+.final-list-table th { color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.final-list-size { color: var(--muted); font-size: 12px; }
+.final-list-links { display: inline-flex; gap: 10px; margin-left: 8px; font-size: 13px; white-space: nowrap; }
+.final-list-empty { margin: 0; padding: 16px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) {
+  .final-list-table thead { display: none; }
+  .final-list-table, .final-list-table tbody, .final-list-table tr, .final-list-table td { display: block; width: 100%; }
+  .final-list-table tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .final-list-table td { padding: 3px 0; border: 0; }
+  .final-list-table td::before { content: attr(data-label); display: inline-block; min-width: 4.5em; color: var(--muted); font-size: 12px; }
+}
