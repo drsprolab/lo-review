@@ -122,7 +122,15 @@
       return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
     }).join('&');
     if (!getPass()) { needGate(); return NEVER; }
-    return fetch(GAS_URL + '?' + q + '&key=' + encodeURIComponent(getPass())).then(unwrap);
+    var url = GAS_URL + '?' + q + '&key=' + encodeURIComponent(getPass());
+    // Apps Script 가 바쁠 때 연결이 끊겨 'Failed to fetch' 가 나오는 일이 있어, 연결 실패는 두 번까지 다시 시도한다.
+    function attempt(left) {
+      return fetch(url).then(unwrap, function (err) {
+        if (left <= 0) throw err;
+        return new Promise(function (resolve) { setTimeout(resolve, 1200 * (3 - left)); }).then(function () { return attempt(left - 1); });
+      });
+    }
+    return attempt(2);
   }
 
   // text/plain 으로 보내야 브라우저가 사전 확인(CORS preflight) 없이 Apps Script 로 보낼 수 있습니다.
