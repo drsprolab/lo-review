@@ -47,7 +47,8 @@
       bestAdminActive = true;
       return true;
     }).catch(function (err) {
-      setBestAdminPass('');
+      // 연결 문제로 실패했을 때는 저장된 관리자 비밀번호를 지우지 않는다(비밀번호가 틀린 경우에만 지운다).
+      if (/BEST_AUTH/.test(String(err && err.message))) setBestAdminPass('');
       bestAdminActive = false;
       throw err;
     });
@@ -123,14 +124,21 @@
     }).join('&');
     if (!getPass()) { needGate(); return NEVER; }
     var url = GAS_URL + '?' + q + '&key=' + encodeURIComponent(getPass());
-    // Apps Script 가 바쁠 때 연결이 끊겨 'Failed to fetch' 가 나오는 일이 있어, 연결 실패는 두 번까지 다시 시도한다.
+    // Apps Script 는 가끔 응답 없이 멈추거나 연결이 끊긴다('불러오는 중'에서 안 넘어가거나 'Failed to fetch').
+    // 한 번에 12초까지만 기다리고, 멈추거나 끊기면 새로 보내는 식으로 세 번까지 다시 시도한다.
     function attempt(left) {
-      return fetch(url).then(unwrap, function (err) {
-        if (left <= 0) throw err;
-        return new Promise(function (resolve) { setTimeout(resolve, 1200 * (3 - left)); }).then(function () { return attempt(left - 1); });
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+      return fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (res) {
+        if (timer) clearTimeout(timer);
+        return unwrap(res);
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        if (left <= 0) throw new Error(err && err.name === 'AbortError' ? '서버가 응답하지 않습니다. 잠시 후 새로고침해 주세요.' : err);
+        return attempt(left - 1);
       });
     }
-    return attempt(2);
+    return attempt(3);
   }
 
   // text/plain 으로 보내야 브라우저가 사전 확인(CORS preflight) 없이 Apps Script 로 보낼 수 있습니다.
@@ -140,11 +148,22 @@
     if (body.data && Object.prototype.hasOwnProperty.call(body.data, 'best_of_week')) {
       body.best_key = getBestAdminPass();
     }
-    return fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body)
-    }).then(unwrap);
+    var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) };
+    // 관리자 확인(best-auth)은 여러 번 보내도 안전하므로, 멈추거나 끊기면 다시 보낸다. 제출·수정은 중복 저장을 막으려고 그대로 한 번만 보낸다.
+    if (body.action !== 'best-auth') return fetch(GAS_URL, opts).then(unwrap);
+    function attempt(left) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+      return fetch(GAS_URL, ctl ? Object.assign({ signal: ctl.signal }, opts) : opts).then(function (res) {
+        if (timer) clearTimeout(timer);
+        return unwrap(res);
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        if (left <= 0) throw new Error(err && err.name === 'AbortError' ? '서버가 응답하지 않습니다. 잠시 후 새로고침해 주세요.' : err);
+        return attempt(left - 1);
+      });
+    }
+    return attempt(3);
   }
 
   function makeApi(table) {
